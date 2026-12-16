@@ -61,10 +61,13 @@ function SkillCard({
   progress: MotionValue<number>;
 }) {
   const n = skills.length;
-  const step = 1 / (n + 1);
-  const start = index * step;
-  const mid = start + step;
+  // The first card is already in place when the scene pins (no empty screen);
+  // each later card flies in as the one before it flies away.
+  const step = 1 / n;
+  const mid = index * step;
+  const start = mid - step;
   const end = mid + step;
+  const first = index === 0;
   const last = index === n - 1;
   // Phones: less sideways travel so the wide card stays on screen.
   const mobile = useIsMobile();
@@ -73,18 +76,18 @@ function SkillCard({
   const y = useTransform(
     progress,
     [start, mid, end],
-    ["110vh", "0vh", last ? "0vh" : "-115vh"],
+    [first ? "0vh" : "110vh", "0vh", last ? "0vh" : "-115vh"],
   );
   const rotate = useTransform(
     progress,
     [start, mid, end],
-    [side * 16, side * -2, last ? side * -2 : side * -14],
+    [first ? side * -2 : side * 16, side * -2, last ? side * -2 : side * -14],
   );
   const x = useTransform(
     progress,
     [start, mid, end],
     [
-      `${side * 18}vw`,
+      first ? `${side * 4}vw` : `${side * 18}vw`,
       `${side * 4}vw`,
       last ? `${side * 4}vw` : `${side * -10}vw`,
     ],

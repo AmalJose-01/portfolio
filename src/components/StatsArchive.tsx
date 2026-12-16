@@ -39,7 +39,9 @@ const looks = [
 export function StatsArchive() {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  // Progress starts as the section enters from the bottom, so the cards are already
+  // rising into place while it scrolls up: no empty pinned screen.
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
   const mobile = useIsMobile();
   const spots = mobile ? mobileSpots : desktopSpots;
 
@@ -86,11 +88,12 @@ function StatCard({
 }) {
   const centre = index === 0;
 
-  // 0 → 0.3: the whole stack rises into the middle. 0.38 → 0.75: cards fan out.
-  const y = useTransform(progress, [0, 0.3, 0.38, 0.75], ["105vh", "0vh", "0vh", spot.y]);
-  const x = useTransform(progress, [0.38, 0.75], ["0vw", spot.x]);
-  const rotate = useTransform(progress, [0, 0.3, 0.38, 0.75], [8, index * 3 - 2, index * 3 - 2, spot.rotate]);
-  const scale = useTransform(progress, [0.38, 0.75], [centre ? 1 : 0.92, centre ? 1.08 : 1]);
+  // 0 → 0.33 (section scrolling in): the stack settles into the middle.
+  // 0.45 → 0.85 (pinned): cards fan out.
+  const y = useTransform(progress, [0, 0.33, 0.45, 0.85], ["-45vh", "0vh", "0vh", spot.y]);
+  const x = useTransform(progress, [0.45, 0.85], ["0vw", spot.x]);
+  const rotate = useTransform(progress, [0, 0.33, 0.45, 0.85], [8, index * 3 - 2, index * 3 - 2, spot.rotate]);
+  const scale = useTransform(progress, [0.45, 0.85], [centre ? 1 : 0.92, centre ? 1.08 : 1]);
 
   return (
     <motion.div
@@ -98,10 +101,10 @@ function StatCard({
       className={`absolute flex flex-col justify-between rounded-3xl shadow-[0_30px_60px_-15px_rgb(0_0_0/0.75)] ${
         mobile
           ? centre
-            ? "aspect-[5/4] w-[62vw] p-5"
+            ? "w-[62vw] gap-6 p-5"
             : "aspect-[5/4] w-[44vw] p-4"
           : centre
-            ? "aspect-[4/5] w-[min(34vw,340px)] p-7"
+            ? "w-[min(34vw,340px)] gap-10 p-7"
             : "aspect-[5/4] w-[min(28vw,300px)] p-7"
       } ${looks[index % looks.length]}`}
     >
@@ -114,7 +117,7 @@ function StatCard({
         >
           {stat.value}
         </p>
-        <p className={`mt-2 leading-snug font-medium sm:mt-3 ${centre ? "text-sm sm:text-lg" : "text-xs sm:text-sm"}`}>
+        <p className={`mt-1.5 leading-snug font-medium sm:mt-2 ${centre ? "text-sm sm:text-lg" : "text-xs sm:text-sm"}`}>
           {stat.label}
         </p>
       </div>
