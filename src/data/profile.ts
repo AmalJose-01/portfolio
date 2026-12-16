@@ -19,35 +19,41 @@ export const profile = {
 };
 
 export const stats = [
-  { value: "10+", label: "years building software" },
-  { value: "2", label: "production platforms I run" },
-  { value: "65", label: "automated tests gating CI/CD" },
-  { value: "9", label: "years in healthcare apps" },
+  { value: "10+", label: "years of software engineering" },
+  { value: "2", label: "live SaaS platforms built end to end" },
+  { value: "65", label: "automated tests gating CI/CD pipelines" },
+  { value: "9", label: "years in healthcare" },
 ];
 
 export const skills = [
   {
     label: "Frontend",
+    blurb: "Responsive React + TypeScript interfaces with solid forms, data fetching and state management.",
     items: ["React", "TypeScript", "JavaScript", "React Query", "React Hook Form", "Zod", "Redux Toolkit", "Tailwind CSS"],
   },
   {
     label: "Backend",
+    blurb: "REST APIs in C# ASP.NET Core and Node.js / Express, with clear contracts and real-time features.",
     items: ["C#", "ASP.NET Core Web API", "Node.js", "Express", "REST API design", "Socket.IO"],
   },
   {
     label: "Data",
+    blurb: "Relational models, T-SQL stored procedures and production migrations planned with a rollback.",
     items: ["SQL Server (T-SQL)", "Stored procedures", "MySQL", "MongoDB", "Relational data modelling", "Production migrations"],
   },
   {
     label: "Security",
+    blurb: "Sign-in, two-factor login and role-based access control that keeps each school's or club's data separate.",
     items: ["JWT", "OAuth2 / Google sign-in", "Role-based access control", "Two-factor login", "Security headers"],
   },
   {
     label: "Delivery",
+    blurb: "Automated tests gating CI/CD to dev, QA and production, plus payments and Agile delivery.",
     items: ["Git", "GitHub Actions", "Azure DevOps", "Azure Static Web Apps", "Stripe", "Agile"],
   },
   {
     label: "Mobile (iOS)",
+    blurb: "Nine years of native iOS apps in Swift and SwiftUI, from requirements to App Store release.",
     items: ["Swift", "SwiftUI", "Objective-C", "UIKit", "Core Data", "Xcode"],
   },
 ];
@@ -100,6 +106,7 @@ export const experience = [
 export const projects = [
   {
     name: "HealthVis",
+    image: "/projects/healthvis.png",
     url: "https://healthvis.com.au",
     tagline: "Clinical education subscription platform",
     description:
@@ -115,6 +122,7 @@ export const projects = [
   },
   {
     name: "Rallix",
+    image: "/projects/rallix.png",
     url: "https://rallix.com.au",
     tagline: "Badminton club and tournament PWA",
     description:
@@ -129,6 +137,7 @@ export const projects = [
   },
   {
     name: "Aussie Job Hunt",
+    image: "/projects/aussie.png",
     url: "https://github.com/AmalJose-01/aussie-job-hunt",
     tagline: "Open-source Claude Code plugin",
     description:

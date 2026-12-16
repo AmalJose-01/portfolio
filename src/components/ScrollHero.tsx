@@ -2,8 +2,15 @@
 
 import { GitHubIcon, LinkedInIcon } from "@/components/Icons";
 
-import { motion, useScroll, useTransform } from "motion/react";
-import { useRef } from "react";
+import {
+  motion,
+  useMotionValueEvent,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from "motion/react";
+import { useEffect, useRef } from "react";
 import { profile } from "@/data/profile";
 import { Tag } from "./Section";
 
@@ -23,13 +30,18 @@ export function ScrollHero() {
 
   const aboutOpacity = useTransform(scrollYProgress, [0.42, 0.6], [0, 1]);
   const aboutY = useTransform(scrollYProgress, [0.42, 0.6], [80, 0]);
+  // Once About is in, a lime bar fills down its left edge and lights the text line by line.
+  const aboutFill = useSpring(useTransform(scrollYProgress, [0.58, 0.95], [0, 1]), {
+    stiffness: 120,
+    damping: 30,
+  });
   const hintOpacity = useTransform(scrollYProgress, [0, 0.08], [1, 0]);
 
   return (
     <section ref={ref} id="top" className="relative h-[320vh]">
       {/* Anchor for the nav link: the scroll position where About is fully shown */}
       <div id="about" aria-hidden className="absolute top-[140vh] h-px w-px" />
-      <div className="sticky top-0 h-screen overflow-hidden bg-midnight">
+      <div className="sticky top-0 h-[100svh] overflow-hidden bg-midnight">
         {/* Zooming background */}
         <motion.div
           aria-hidden
@@ -95,11 +107,7 @@ export function ScrollHero() {
           className="pointer-events-none absolute inset-0 mx-auto flex max-w-3xl flex-col justify-center px-6"
         >
           <h2 className="mb-8 text-sm font-semibold tracking-widest text-lime uppercase">About</h2>
-          <div className="space-y-5 text-lg leading-8 text-ink sm:text-xl sm:leading-9">
-            {profile.about.map((p) => (
-              <p key={p.slice(0, 20)}>{p}</p>
-            ))}
-          </div>
+          <AboutText fill={aboutFill} />
         </motion.div>
 
         <motion.p
@@ -110,5 +118,67 @@ export function ScrollHero() {
         </motion.p>
       </div>
     </section>
+  );
+}
+
+// About paragraphs beside a lime bar, as in Experience: each line of text is
+// light grey until the bar reaches it, then turns white with a short lime glow.
+function AboutText({ fill }: { fill: MotionValue<number> }) {
+  const box = useRef<HTMLDivElement>(null);
+  const lines = useRef<{ el: HTMLElement; at: number }[]>([]);
+
+  const paint = (v: number) => {
+    const soft = 0.05;
+    for (const { el, at } of lines.current) {
+      const t = Math.min(1, Math.max(0, (v - (at - soft)) / soft));
+      const after = v - at;
+      const glow = after < 0 ? t : Math.max(0, 1 - after / 0.08);
+      const c = Math.round(150 + 105 * t);
+      el.style.color = `rgb(${c} ${c} ${c})`;
+      el.style.textShadow = `0 0 ${16 * glow}px rgb(205 242 86 / ${0.5 * glow})`;
+    }
+  };
+
+  // Each paragraph is split into clauses so the text lights up piece by piece.
+  useEffect(() => {
+    const root = box.current;
+    if (!root) return;
+    const measure = () => {
+      const b = root.getBoundingClientRect();
+      const spans = [...root.querySelectorAll<HTMLElement>("[data-line]")];
+      lines.current = spans.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { el, at: b.height ? (r.top - b.top + r.height / 2) / b.height : 0 };
+      });
+      paint(fill.get());
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(root);
+    return () => ro.disconnect();
+     
+  }, [fill]);
+
+  useMotionValueEvent(fill, "change", paint);
+
+  return (
+    <div ref={box} className="relative pl-6 sm:pl-8">
+      <span className="absolute top-0 bottom-0 left-0 w-px bg-line" />
+      <motion.span
+        style={{ scaleY: fill }}
+        className="absolute top-0 bottom-0 left-0 w-px origin-top bg-lime shadow-[0_0_12px_rgb(205_242_86/0.7)]"
+      />
+      <div className="space-y-4 text-base leading-7 sm:space-y-5 sm:text-xl sm:leading-9" style={{ color: "rgb(150 150 150)" }}>
+        {profile.about.map((p) => (
+          <p key={p.slice(0, 20)}>
+            {p.split(/(?<=[.,;:])\s+/).map((part, i) => (
+              <span key={i} data-line className="transition-colors">
+                {part}{" "}
+              </span>
+            ))}
+          </p>
+        ))}
+      </div>
+    </div>
   );
 }

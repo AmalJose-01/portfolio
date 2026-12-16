@@ -1,0 +1,160 @@
+"use client";
+
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from "motion/react";
+import { useRef } from "react";
+import { skills } from "@/data/profile";
+import { Tilt3D } from "./Tilt3D";
+import { useIsMobile } from "./useIsMobile";
+
+type Skill = (typeof skills)[number];
+
+// Skills as a pinned scene: the section label stays in place
+// while one card per skill group flies up, straightens out, then flies away.
+export function SkillsStack() {
+  const reduce = useReducedMotion();
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end end"],
+  });
+
+  if (reduce) return <SkillsGrid />;
+
+  return (
+    <section
+      ref={ref}
+      id="skills"
+      className="relative left-1/2 -ml-[50vw] w-screen"
+      style={{ height: `${(skills.length + 1) * 75}vh` }}
+    >
+      <div className="sticky top-0 flex h-[100svh] items-center justify-center overflow-hidden">
+        <p className="absolute top-20 left-6 z-20 text-sm font-semibold tracking-widest text-lime uppercase sm:top-24 sm:left-10">
+          Skills
+        </p>
+
+        {skills.map((s, i) => (
+          <SkillCard
+            key={s.label}
+            skill={s}
+            index={i}
+            progress={scrollYProgress}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function SkillCard({
+  skill,
+  index,
+  progress,
+}: {
+  skill: Skill;
+  index: number;
+  progress: MotionValue<number>;
+}) {
+  const n = skills.length;
+  const step = 1 / (n + 1);
+  const start = index * step;
+  const mid = start + step;
+  const end = mid + step;
+  const last = index === n - 1;
+  // Phones: less sideways travel so the wide card stays on screen.
+  const mobile = useIsMobile();
+  const side = (index % 2 === 0 ? 1 : -1) * (mobile ? 0.3 : 1);
+
+  const y = useTransform(
+    progress,
+    [start, mid, end],
+    ["110vh", "0vh", last ? "0vh" : "-115vh"],
+  );
+  const rotate = useTransform(
+    progress,
+    [start, mid, end],
+    [side * 16, side * -2, last ? side * -2 : side * -14],
+  );
+  const x = useTransform(
+    progress,
+    [start, mid, end],
+    [
+      `${side * 18}vw`,
+      `${side * 4}vw`,
+      last ? `${side * 4}vw` : `${side * -10}vw`,
+    ],
+  );
+
+  return (
+    <motion.article
+      style={{ y, rotate, x, zIndex: index + 1 }}
+      className="absolute w-[min(88vw,460px)]"
+    >
+      <Tilt3D
+        max={12}
+        surface="rounded-3xl bg-ink text-midnight shadow-[0_30px_60px_-15px_rgb(0_0_0/0.7)] hover:shadow-[0_45px_80px_-20px_rgb(0_0_0/0.85),0_0_50px_-10px_rgb(205_242_86/0.45)]"
+        className="p-7 sm:p-9"
+      >
+        <div className="[transform:translateZ(40px)]">
+          <p className="font-mono text-xs text-midnight/50">
+            {String(index + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
+          </p>
+          <h3 className="mt-2 text-3xl font-bold text-brand sm:text-4xl">
+            {skill.label}
+          </h3>
+          <p className="mt-3 text-lg leading-snug font-medium text-midnight/80">
+            {skill.blurb}
+          </p>
+          <ul className="mt-6 flex flex-wrap gap-2">
+            {skill.items.map((item, j) => (
+              <li
+                key={item}
+                style={{ rotate: `${((j * 37) % 9) - 4}deg` }}
+                className="rounded-full bg-lime px-3 py-1 text-xs font-semibold text-midnight shadow-sm"
+              >
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Tilt3D>
+    </motion.article>
+  );
+}
+
+// Static fallback for people who prefer reduced motion.
+function SkillsGrid() {
+  return (
+    <section id="skills" className="scroll-mt-20 py-16 sm:py-20">
+      <h2 className="mb-8 text-sm font-semibold tracking-widest text-lime uppercase">
+        Skills
+      </h2>
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {skills.map((s) => (
+          <article
+            key={s.label}
+            className="rounded-xl border border-line bg-surface p-6"
+          >
+            <h3 className="font-semibold text-ink">{s.label}</h3>
+            <p className="mt-2 text-sm text-muted">{s.blurb}</p>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {s.items.map((item) => (
+                <li
+                  key={item}
+                  className="rounded-full bg-brand/40 px-3 py-1 text-xs text-ink ring-1 ring-brand"
+                >
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
