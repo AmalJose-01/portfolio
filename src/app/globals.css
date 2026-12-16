@@ -28,3 +28,34 @@ body {
   overflow-x: clip;
 }
 
+
+/* Page scrollbar: slim and dark, with a lime thumb that glows on hover. */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(205 242 86 / 0.55) var(--color-midnight);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-midnight);
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid var(--color-midnight);
+  border-radius: 999px;
+  background: linear-gradient(to bottom, var(--color-lime), rgb(205 242 86 / 0.45));
+}
+
+::-webkit-scrollbar-thumb:hover {
+  border-width: 2px;
+  background: var(--color-lime);
+  box-shadow: 0 0 8px rgb(205 242 86 / 0.8);
+}
+
+::selection {
+  background: rgb(205 242 86 / 0.85);
+  color: var(--color-midnight);
+}

@@ -7,6 +7,7 @@ import { Timeline } from "@/components/Timeline";
 import { StatsArchive } from "@/components/StatsArchive";
 import { EducationSlide } from "@/components/EducationSlide";
 import { ContactSlide } from "@/components/ContactSlide";
+import { BackToTop, ScrollProgressBar } from "@/components/ScrollProgress";
 
 const nav = [
   { href: "#about", label: "About" },
@@ -40,8 +41,10 @@ export default function Home() {
             Get in touch
           </a>
         </div>
+        <ScrollProgressBar />
       </header>
 
+      <BackToTop />
       <ScrollHero />
 
       <main className="mx-auto max-w-5xl px-6">
