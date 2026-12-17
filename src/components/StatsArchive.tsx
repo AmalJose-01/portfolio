@@ -93,7 +93,7 @@ function StatCard({
 
   // 0 → 0.33 (section scrolling in): the stack settles into the middle.
   // 0.45 → 0.85 (pinned): cards fan out.
-  const y = useTransform(progress, [0, 0.33, 0.45, 0.85], ["-45vh", "0vh", "0vh", spot.y]);
+  const y = useTransform(progress, [0, 0.33, 0.45, 0.85], ["-25vh", "0vh", "0vh", spot.y]);
   const x = useTransform(progress, [0.45, 0.85], ["0vw", spot.x]);
   const rotate = useTransform(progress, [0, 0.33, 0.45, 0.85], [8, index * 3 - 2, index * 3 - 2, spot.rotate]);
   const scale = useTransform(progress, [0.45, 0.85], [centre ? 1 : 0.92, centre ? 1.08 : 1]);

@@ -14,8 +14,8 @@ import { useIsMobile } from "./useIsMobile";
 
 type Skill = (typeof skills)[number];
 
-// Skills as a pinned scene: the section label stays in place
-// while one card per skill group flies up, straightens out, then flies away.
+// Skills as a pinned scene: the section label stays in place while a stream
+// of tilted cards rises up and flies off the top, overlapping as they pass.
 export function SkillsStack() {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
@@ -34,7 +34,7 @@ export function SkillsStack() {
       ref={ref}
       id="skills"
       // Pull Experience up into the empty space under the last card.
-      className="relative left-1/2 -ml-[50vw] -mb-[42svh] w-screen"
+      className="relative left-1/2 -ml-[50vw] -mb-[36svh] w-screen"
       style={{ height: `${(skills.length + 1) * 75}vh` }}
     >
       <div className="sticky top-0 flex h-[100svh] items-center justify-center overflow-hidden">
@@ -58,6 +58,21 @@ export function SkillsStack() {
   );
 }
 
+// Sample points for the scroll keyframes: always inside 0–1 and increasing,
+// which the browser's native scroll animations require.
+const SAMPLES = Array.from({ length: 41 }, (_, i) => i / 40);
+
+const tagLooks = [
+  "bg-lime text-midnight",
+  "bg-brand text-white",
+  "bg-[#c9c2ff] text-midnight",
+];
+
+// One card in a continuous stream: cards rise from below, tilted, swing across
+// the middle while the next one is already coming up, and fly off the top, so
+// two or three overlap on screen at once and there is never an empty gap.
+// They alternate left and right. The last card settles near the middle and
+// lifts a little at the end so Experience follows straight after it.
 function SkillCard({
   skill,
   index,
@@ -68,64 +83,62 @@ function SkillCard({
   progress: MotionValue<number>;
 }) {
   const n = skills.length;
-  // The first card is already in place when the scene pins (no empty screen).
-  // Each next card slides up over the current one like a deck; the covered card
-  // shrinks back and fades a little, then slips away above, so the middle is never empty.
-  const step = 1 / n;
-  // Ranges stay inside 0–1 and always increase: the browser runs these
-  // scroll animations natively and rejects anything else.
-  const mid = index === 0 ? step * 0.01 : index * step;
-  const start = index === 0 ? 0 : mid - step;
-  const covered = mid + step; // the next card is fully on top of this one
-  const gone = mid + step * 1.5;
-  const first = index === 0;
-  const last = index === n - 1;
-  // Phones: less sideways travel so the wide card stays on screen.
   const mobile = useIsMobile();
-  const side = (index % 2 === 0 ? 1 : -1) * (mobile ? 0.3 : 1);
+  const step = 1 / (n - 1 + 0.6); // scroll between one card and the next
+  const centre = index * step; // when this card is in the middle
+  const last = index === n - 1;
+  const side = index % 2 === 0 ? -1 : 1; // left (-1) or right (+1)
+  const gap = mobile ? 58 : 52; // vh between neighbouring cards
+  const swing = mobile ? 0.3 : 1; // phones: less sideways travel
 
-  const times = last ? [start, mid, 1] : [start, mid, covered, gone];
-  const pick = <T,>(enter: T, centre: T, under: T, exit: T) =>
-    last ? [first ? centre : enter, centre, centre] : [first ? centre : enter, centre, under, exit];
+  // k: how many card-steps past the middle this card is (negative = still below).
+  const at = (t: number) => (t - centre) / step;
+  const yAt = (t: number) => {
+    if (last && t > centre) return -14 * ((t - centre) / (1 - centre));
+    return -at(t) * gap;
+  };
+  const kAt = (t: number) => (last ? Math.min(0, at(t)) : at(t));
 
-  // The last card rises towards the top as the scene ends,
-  // so Experience follows right after it instead of an empty screen.
-  const y = useTransform(
+  const y = useTransform(progress, SAMPLES, SAMPLES.map((t) => `${yAt(t)}vh`));
+  const rotate = useTransform(
     progress,
-    times,
-    last ? [first ? "0vh" : "100vh", "0vh", "-14vh"] : pick("100vh", "0vh", "-6vh", "-110vh"),
+    SAMPLES,
+    SAMPLES.map((t) => side * swing * Math.max(-16, Math.min(16, -5 - kAt(t) * 7))),
   );
-  const rotate = useTransform(progress, times, pick(side * 12, side * -2, side * -4, side * -10));
-  const x = useTransform(progress, times, pick(`${side * 14}vw`, `${side * 4}vw`, `${side * 2}vw`, `${side * -6}vw`));
-  const scale = useTransform(progress, times, pick(1, 1, 0.9, 0.85));
-  const opacity = useTransform(progress, times, pick(1, 1, 0.55, 0));
+  const x = useTransform(
+    progress,
+    SAMPLES,
+    SAMPLES.map((t) => `${side * swing * (10 + Math.max(-1, Math.min(1, -kAt(t))) * 6)}vw`),
+  );
 
   return (
     <motion.article
-      style={{ y, rotate, x, scale, opacity, zIndex: index + 1 }}
-      className="absolute w-[min(88vw,460px)]"
+      style={{ y, rotate, x, zIndex: index + 1 }}
+      className="absolute w-[min(88vw,560px)]"
     >
       <Tilt3D
-        max={12}
-        surface="rounded-3xl bg-ink text-midnight shadow-[0_30px_60px_-15px_rgb(0_0_0/0.7)] hover:shadow-[0_45px_80px_-20px_rgb(0_0_0/0.85),0_0_50px_-10px_rgb(205_242_86/0.45)]"
-        className="p-7 sm:p-9"
+        max={10}
+        surface="rounded-[2rem] bg-[#f3efe0] text-midnight shadow-[0_30px_60px_-15px_rgb(0_0_0/0.75)]"
+        className="p-7 pt-9 sm:p-10 sm:pt-12"
       >
-        <div className="[transform:translateZ(40px)]">
+        <div className="[transform:translateZ(30px)]">
           <p className="font-mono text-xs text-midnight/50">
             {String(index + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
           </p>
-          <h3 className="mt-2 text-3xl font-bold text-brand sm:text-4xl">
+          <h3 className="mt-2 text-3xl font-black tracking-tight text-brand sm:text-5xl">
             {skill.label}
           </h3>
-          <p className="mt-3 text-lg leading-snug font-medium text-midnight/80">
+          <p className="mt-3 text-lg leading-snug font-semibold text-midnight/85 sm:text-xl">
             {skill.blurb}
           </p>
           <ul className="mt-6 flex flex-wrap gap-2">
             {skill.items.map((item, j) => (
               <li
                 key={item}
-                style={{ rotate: `${((j * 37) % 9) - 4}deg` }}
-                className="rounded-full bg-lime px-3 py-1 text-xs font-semibold text-midnight shadow-sm"
+                style={{ rotate: `${((j * 37) % 13) - 6}deg` }}
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold shadow-md sm:text-sm ${
+                  tagLooks[(j + index) % tagLooks.length]
+                }`}
               >
                 {item}
               </li>

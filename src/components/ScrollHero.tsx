@@ -3,7 +3,6 @@
 import { GitHubIcon, LinkedInIcon } from "@/components/Icons";
 
 import {
-  easeIn,
   easeInOut,
   easeOut,
   motion,
@@ -30,17 +29,15 @@ export function ScrollHero() {
   const bgRotate = useTransform(p, [0, 1], [0, 12]);
   const overlay = useTransform(p, [0.06, 0.3], [0, 0.88], { ease: easeInOut });
 
-  const introOpacity = useTransform(p, [0, 0.17], [1, 0], { ease: easeIn });
-  const introY = useTransform(p, [0, 0.17], [0, -70], { ease: easeIn });
-  const introScale = useTransform(p, [0, 0.17], [1, 0.96], { ease: easeIn });
-  const introBlur = useTransform(p, [0.04, 0.17], ["blur(0px)", "blur(6px)"]);
+  // A clean hand-over with no overlap: the intro slides up and is fully gone
+  // before About slides up into its place.
+  const introOpacity = useTransform(p, [0, 0.12], [1, 0], { ease: easeInOut });
+  const introY = useTransform(p, [0, 0.12], [0, -140], { ease: easeInOut });
 
-  // About starts rising while the intro is still fading, so the screen is never empty.
-  const aboutOpacity = useTransform(p, [0.12, 0.28], [0, 1], { ease: easeOut });
-  const aboutY = useTransform(p, [0.12, 0.28], [60, 0], { ease: easeOut });
-  const aboutScale = useTransform(p, [0.12, 0.28], [0.98, 1], { ease: easeOut });
+  const aboutOpacity = useTransform(p, [0.13, 0.25], [0, 1], { ease: easeInOut });
+  const aboutY = useTransform(p, [0.13, 0.25], [120, 0], { ease: easeOut });
   // Once About is in, a lime bar fills down its left edge and lights the text line by line.
-  const aboutFill = useTransform(p, [0.3, 0.92], [0, 1]);
+  const aboutFill = useTransform(p, [0.27, 0.92], [0, 1]);
   const hintOpacity = useTransform(p, [0, 0.08], [1, 0]);
 
   return (
@@ -65,7 +62,7 @@ export function ScrollHero() {
 
         {/* Intro */}
         <motion.div
-          style={{ opacity: introOpacity, y: introY, scale: introScale, filter: introBlur }}
+          style={{ opacity: introOpacity, y: introY }}
           className="relative mx-auto flex h-full max-w-5xl flex-col justify-center px-6"
         >
           <p className="mb-4 font-mono text-sm text-lime">{profile.location}</p>
@@ -109,7 +106,7 @@ export function ScrollHero() {
 
         {/* About, revealed over the darkened background */}
         <motion.div
-          style={{ opacity: aboutOpacity, y: aboutY, scale: aboutScale }}
+          style={{ opacity: aboutOpacity, y: aboutY }}
           className="pointer-events-none absolute inset-0 mx-auto flex max-w-5xl flex-col justify-center px-6"
         >
           <h2 className="mb-8 text-sm font-semibold tracking-widest text-lime uppercase">About</h2>
