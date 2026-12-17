@@ -4,7 +4,6 @@ import {
   motion,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
   type MotionValue,
 } from "motion/react";
@@ -24,8 +23,9 @@ export function SkillsStack() {
     target: ref,
     offset: ["start start", "end end"],
   });
-  // Smooth out the scroll so the cards glide instead of jumping with each wheel tick.
-  const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 26, mass: 0.6 });
+  // No extra spring here: the page's smooth scrolling already makes the cards glide,
+  // and tying them straight to the scroll keeps the gaps the same scrolling up or down.
+  const progress = scrollYProgress;
 
   if (reduce) return <SkillsGrid />;
 
@@ -33,14 +33,17 @@ export function SkillsStack() {
     <section
       ref={ref}
       id="skills"
-      // Phones: pull Experience up into the empty space under the last card.
-      className="relative left-1/2 -ml-[50vw] -mb-[42svh] w-screen sm:mb-0"
+      // Pull Experience up into the empty space under the last card.
+      className="relative left-1/2 -ml-[50vw] -mb-[42svh] w-screen"
       style={{ height: `${(skills.length + 1) * 75}vh` }}
     >
       <div className="sticky top-0 flex h-[100svh] items-center justify-center overflow-hidden">
-        <p className="absolute top-20 left-6 z-20 text-sm font-semibold tracking-widest text-lime uppercase sm:top-24 sm:left-10">
-          Skills
-        </p>
+        {/* Lined up with the page content, like every other section header */}
+        <div className="pointer-events-none absolute inset-x-0 top-20 z-20 sm:top-24">
+          <p className="mx-auto max-w-5xl px-6 text-sm font-semibold tracking-widest text-lime uppercase">
+            Skills
+          </p>
+        </div>
 
         {skills.map((s, i) => (
           <SkillCard
@@ -69,8 +72,10 @@ function SkillCard({
   // Each next card slides up over the current one like a deck; the covered card
   // shrinks back and fades a little, then slips away above, so the middle is never empty.
   const step = 1 / n;
-  const mid = index * step;
-  const start = mid - step;
+  // Ranges stay inside 0–1 and always increase: the browser runs these
+  // scroll animations natively and rejects anything else.
+  const mid = index === 0 ? step * 0.01 : index * step;
+  const start = index === 0 ? 0 : mid - step;
   const covered = mid + step; // the next card is fully on top of this one
   const gone = mid + step * 1.5;
   const first = index === 0;
@@ -83,10 +88,13 @@ function SkillCard({
   const pick = <T,>(enter: T, centre: T, under: T, exit: T) =>
     last ? [first ? centre : enter, centre, centre] : [first ? centre : enter, centre, under, exit];
 
-  const y = useTransform(progress, times, pick("100vh", "0vh", "-6vh", "-110vh"));
-  // Phones: the last card rises towards the top as the scene ends,
+  // The last card rises towards the top as the scene ends,
   // so Experience follows right after it instead of an empty screen.
-  const lastY = useTransform(progress, times, ["100vh", "0vh", mobile ? "-14vh" : "0vh"]);
+  const y = useTransform(
+    progress,
+    times,
+    last ? [first ? "0vh" : "100vh", "0vh", "-14vh"] : pick("100vh", "0vh", "-6vh", "-110vh"),
+  );
   const rotate = useTransform(progress, times, pick(side * 12, side * -2, side * -4, side * -10));
   const x = useTransform(progress, times, pick(`${side * 14}vw`, `${side * 4}vw`, `${side * 2}vw`, `${side * -6}vw`));
   const scale = useTransform(progress, times, pick(1, 1, 0.9, 0.85));
@@ -94,7 +102,7 @@ function SkillCard({
 
   return (
     <motion.article
-      style={{ y: last ? lastY : y, rotate, x, scale, opacity, zIndex: index + 1 }}
+      style={{ y, rotate, x, scale, opacity, zIndex: index + 1 }}
       className="absolute w-[min(88vw,460px)]"
     >
       <Tilt3D

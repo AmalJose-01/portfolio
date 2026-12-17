@@ -9,7 +9,6 @@ import {
   motion,
   useMotionValueEvent,
   useScroll,
-  useSpring,
   useTransform,
   type MotionValue,
 } from "motion/react";
@@ -23,9 +22,9 @@ export function ScrollHero() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
 
-  // A softly sprung copy of the scroll, so the whole scene glides instead of
-  // following every wheel tick, and eased curves so nothing starts or stops abruptly.
-  const p = useSpring(scrollYProgress, { stiffness: 70, damping: 22, mass: 0.7 });
+  // Tied straight to the (already smooth) page scroll, so the scene looks the same
+  // whether you scroll up or down; eased curves keep starts and stops soft.
+  const p = scrollYProgress;
 
   const bgScale = useTransform(p, [0, 1], [1, 2.8]);
   const bgRotate = useTransform(p, [0, 1], [0, 12]);
@@ -111,7 +110,7 @@ export function ScrollHero() {
         {/* About, revealed over the darkened background */}
         <motion.div
           style={{ opacity: aboutOpacity, y: aboutY, scale: aboutScale }}
-          className="pointer-events-none absolute inset-0 mx-auto flex max-w-3xl flex-col justify-center px-6"
+          className="pointer-events-none absolute inset-0 mx-auto flex max-w-5xl flex-col justify-center px-6"
         >
           <h2 className="mb-8 text-sm font-semibold tracking-widest text-lime uppercase">About</h2>
           <AboutText fill={aboutFill} />
@@ -169,7 +168,7 @@ function AboutText({ fill }: { fill: MotionValue<number> }) {
   useMotionValueEvent(fill, "change", paint);
 
   return (
-    <div ref={box} className="relative pl-6 sm:pl-8">
+    <div ref={box} className="relative max-w-3xl pl-6 sm:pl-8">
       <span className="absolute top-0 bottom-0 left-0 w-px bg-line" />
       <motion.span
         style={{ scaleY: fill }}

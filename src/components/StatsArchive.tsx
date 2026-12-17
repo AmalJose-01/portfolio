@@ -50,9 +50,12 @@ export function StatsArchive() {
   return (
     <section ref={ref} aria-label="Engineering track record" className="relative left-1/2 -ml-[50vw] h-[300vh] w-screen">
       <div className="sticky top-0 flex h-[100svh] items-center justify-center overflow-hidden">
-        <p className="absolute top-20 left-6 z-20 text-sm font-semibold tracking-widest text-lime uppercase sm:top-24 sm:left-10">
-          Engineering
-        </p>
+        {/* Lined up with the page content, like every other section header */}
+        <div className="pointer-events-none absolute inset-x-0 top-20 z-20 sm:top-24">
+          <p className="mx-auto max-w-5xl px-6 text-sm font-semibold tracking-widest text-lime uppercase">
+            Engineering
+          </p>
+        </div>
 
         {/* Render back to front so the first card sits on top of the stack */}
         {[...stats]

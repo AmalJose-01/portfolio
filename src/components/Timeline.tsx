@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useMotionValueEvent, useScroll, useSpring, type MotionValue } from "motion/react";
+import { motion, useMotionValueEvent, useScroll, type MotionValue } from "motion/react";
 import { createContext, useContext, useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { experience } from "@/data/profile";
 
@@ -12,7 +12,7 @@ const TimelineCtx = createContext<Ctx | null>(null);
 export function Timeline() {
   const ref = useRef<HTMLOListElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 75%", "end 50%"] });
-  const fill = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
+  const fill = scrollYProgress;
 
   return (
     <TimelineCtx.Provider value={{ list: ref, fill }}>

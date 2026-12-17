@@ -4,7 +4,6 @@ import {
   motion,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
   type MotionValue,
 } from "motion/react";
@@ -21,7 +20,7 @@ export function EducationSlide() {
     target: ref,
     offset: mobile ? ["start end", "end 70%"] : ["start end", "end 75%"],
   });
-  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 24, mass: 0.4 });
+  const progress = scrollYProgress;
 
   return (
     <ul ref={ref} className="grid gap-4 overflow-x-clip [perspective:1200px] sm:grid-cols-3">

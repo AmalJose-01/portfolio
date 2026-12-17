@@ -37,9 +37,12 @@ export function ProjectsStack() {
       style={{ height: `${(n - 1 + 0.5) * 100 + 100}vh` }}
     >
       <div className="sticky top-0 flex h-[100svh] items-center justify-center overflow-hidden pt-14">
-        <p className="absolute top-20 left-6 z-20 text-sm font-semibold tracking-widest text-lime uppercase sm:top-24 sm:left-10">
-          Projects
-        </p>
+        {/* Lined up with the page content, like every other section header */}
+        <div className="pointer-events-none absolute inset-x-0 top-20 z-20 sm:top-24">
+          <p className="mx-auto max-w-5xl px-6 text-sm font-semibold tracking-widest text-lime uppercase">
+            Projects
+          </p>
+        </div>
         {projects.map((p, i) => (
           <DeckCard key={p.name} project={p} index={i} progress={scrollYProgress} />
         ))}
@@ -91,7 +94,7 @@ function DeckCard({
   const dim = useTransform(progress, times, dims);
 
   return (
-    <motion.div style={{ y, zIndex: index + 1 }} className="absolute w-[min(92vw,1080px)]">
+    <motion.div style={{ y, zIndex: index + 1 }} className="absolute w-[min(calc(100vw-3rem),976px)]">
       <motion.div style={{ scale, rotate, y: lift }} className="relative origin-top">
         <ProjectCard project={project} index={index} />
         <motion.div
