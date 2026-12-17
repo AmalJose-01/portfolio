@@ -33,7 +33,8 @@ export function SkillsStack() {
     <section
       ref={ref}
       id="skills"
-      className="relative left-1/2 -ml-[50vw] w-screen"
+      // Phones: pull Experience up into the empty space under the last card.
+      className="relative left-1/2 -ml-[50vw] -mb-[48svh] w-screen sm:mb-0"
       style={{ height: `${(skills.length + 1) * 75}vh` }}
     >
       <div className="sticky top-0 flex h-[100svh] items-center justify-center overflow-hidden">
