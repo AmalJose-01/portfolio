@@ -67,7 +67,7 @@ export default function Home() {
         </Section>
       </main>
 
-      <footer className="border-t border-line py-8 text-center text-sm text-muted">
+      <footer className="border-t border-line px-20 pt-8 pb-24 text-center text-sm text-muted sm:px-6 sm:pb-8">
         © 2026 Amal Jose · Built with Next.js, React and Tailwind CSS
       </footer>
     </>

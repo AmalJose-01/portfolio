@@ -34,7 +34,7 @@ export function SkillsStack() {
       ref={ref}
       id="skills"
       // Pull Experience up into the empty space under the last card.
-      className="relative left-1/2 -ml-[50vw] -mb-[36svh] w-screen"
+      className="relative left-1/2 -mt-[22svh] -ml-[50vw] -mb-[42svh] w-screen sm:mt-0 sm:-mb-[36svh]"
       style={{ height: `${(skills.length + 1) * 75}vh` }}
     >
       <div className="sticky top-0 flex h-[100svh] items-center justify-center overflow-hidden">
@@ -88,8 +88,8 @@ function SkillCard({
   const centre = index * step; // when this card is in the middle
   const last = index === n - 1;
   const side = index % 2 === 0 ? -1 : 1; // left (-1) or right (+1)
-  const gap = mobile ? 58 : 52; // vh between neighbouring cards
-  const swing = mobile ? 0.3 : 1; // phones: less sideways travel
+  const gap = mobile ? 50 : 52; // vh between neighbouring cards
+  const swing = mobile ? 0.75 : 1; // phones: a little less sideways travel
 
   // k: how many card-steps past the middle this card is (negative = still below).
   const at = (t: number) => (t - centre) / step;
@@ -114,24 +114,24 @@ function SkillCard({
   return (
     <motion.article
       style={{ y, rotate, x, zIndex: index + 1 }}
-      className="absolute w-[min(88vw,560px)]"
+      className="absolute w-[78vw] sm:w-[min(88vw,560px)]"
     >
       <Tilt3D
         max={10}
         surface="rounded-[2rem] bg-[#f3efe0] text-midnight shadow-[0_30px_60px_-15px_rgb(0_0_0/0.75)]"
-        className="p-7 pt-9 sm:p-10 sm:pt-12"
+        className="p-6 pt-7 sm:p-10 sm:pt-12"
       >
         <div className="[transform:translateZ(30px)]">
           <p className="font-mono text-xs text-midnight/50">
             {String(index + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
           </p>
-          <h3 className="mt-2 text-3xl font-black tracking-tight text-brand sm:text-5xl">
+          <h3 className="mt-1 text-[2rem] leading-none font-black tracking-tight text-brand sm:text-5xl">
             {skill.label}
           </h3>
-          <p className="mt-3 text-lg leading-snug font-semibold text-midnight/85 sm:text-xl">
+          <p className="mt-3 text-base leading-snug font-semibold text-midnight/85 sm:text-xl">
             {skill.blurb}
           </p>
-          <ul className="mt-6 flex flex-wrap gap-2">
+          <ul className="mt-5 flex flex-wrap gap-1.5 sm:mt-6 sm:gap-2">
             {skill.items.map((item, j) => (
               <li
                 key={item}
