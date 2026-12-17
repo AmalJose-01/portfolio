@@ -34,10 +34,12 @@ export function SkillsStack() {
       ref={ref}
       id="skills"
       // Pull Experience up into the empty space under the last card.
-      className="relative left-1/2 -mt-[8svh] -ml-[50vw] -mb-[42svh] w-screen sm:-mt-[20svh] sm:-mb-[40svh]"
+      className="relative left-1/2 -mt-[8svh] -ml-[50vw] -mb-[42svh] w-screen sm:-mt-[20svh] sm:-mb-[37svh]"
       style={{ height: `${(skills.length + 1) * 75}vh` }}
     >
       <div className="sticky top-0 flex h-[100svh] items-center justify-center overflow-hidden">
+        {/* Faint software-themed backdrop for this section */}
+        <div aria-hidden className="bg-tech bg-circuit" />
         {/* Lined up with the page content, like every other section header */}
         <div className="pointer-events-none absolute inset-x-0 top-20 z-20 sm:top-24">
           <p className="mx-auto max-w-5xl px-6 text-sm font-semibold tracking-widest text-lime uppercase">

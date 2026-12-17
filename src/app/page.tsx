@@ -50,17 +50,17 @@ export default function Home() {
 
         <SkillsStack />
 
-        <Section id="experience" title="Experience">
+        <Section id="experience" title="Experience" bg="bg-gitgraph">
           <Timeline />
         </Section>
 
         <ProjectsStack />
 
-        <Section id="education" title="Education & certifications">
+        <Section id="education" title="Education & certifications" bg="bg-binary">
           <EducationSlide />
         </Section>
 
-        <Section id="contact" title="Contact">
+        <Section id="contact" title="Contact" bg="bg-dots">
           <ContactSlide />
         </Section>
       </main>
