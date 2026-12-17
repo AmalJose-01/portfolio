@@ -3,6 +3,9 @@
 import { GitHubIcon, LinkedInIcon } from "@/components/Icons";
 
 import {
+  easeIn,
+  easeInOut,
+  easeOut,
   motion,
   useMotionValueEvent,
   useScroll,
@@ -20,27 +23,31 @@ export function ScrollHero() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
 
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1, 2.8]);
-  const bgRotate = useTransform(scrollYProgress, [0, 1], [0, 12]);
-  const overlay = useTransform(scrollYProgress, [0.15, 0.5], [0, 0.88]);
+  // A softly sprung copy of the scroll, so the whole scene glides instead of
+  // following every wheel tick, and eased curves so nothing starts or stops abruptly.
+  const p = useSpring(scrollYProgress, { stiffness: 70, damping: 22, mass: 0.7 });
 
-  const introOpacity = useTransform(scrollYProgress, [0, 0.25], [1, 0]);
-  const introY = useTransform(scrollYProgress, [0, 0.25], [0, -120]);
-  const introBlur = useTransform(scrollYProgress, [0, 0.25], ["blur(0px)", "blur(10px)"]);
+  const bgScale = useTransform(p, [0, 1], [1, 2.8]);
+  const bgRotate = useTransform(p, [0, 1], [0, 12]);
+  const overlay = useTransform(p, [0.06, 0.3], [0, 0.88], { ease: easeInOut });
 
-  const aboutOpacity = useTransform(scrollYProgress, [0.42, 0.6], [0, 1]);
-  const aboutY = useTransform(scrollYProgress, [0.42, 0.6], [80, 0]);
+  const introOpacity = useTransform(p, [0, 0.17], [1, 0], { ease: easeIn });
+  const introY = useTransform(p, [0, 0.17], [0, -70], { ease: easeIn });
+  const introScale = useTransform(p, [0, 0.17], [1, 0.96], { ease: easeIn });
+  const introBlur = useTransform(p, [0.04, 0.17], ["blur(0px)", "blur(6px)"]);
+
+  // About starts rising while the intro is still fading, so the screen is never empty.
+  const aboutOpacity = useTransform(p, [0.12, 0.28], [0, 1], { ease: easeOut });
+  const aboutY = useTransform(p, [0.12, 0.28], [60, 0], { ease: easeOut });
+  const aboutScale = useTransform(p, [0.12, 0.28], [0.98, 1], { ease: easeOut });
   // Once About is in, a lime bar fills down its left edge and lights the text line by line.
-  const aboutFill = useSpring(useTransform(scrollYProgress, [0.58, 0.95], [0, 1]), {
-    stiffness: 120,
-    damping: 30,
-  });
-  const hintOpacity = useTransform(scrollYProgress, [0, 0.08], [1, 0]);
+  const aboutFill = useTransform(p, [0.3, 0.92], [0, 1]);
+  const hintOpacity = useTransform(p, [0, 0.08], [1, 0]);
 
   return (
-    <section ref={ref} id="top" className="relative h-[320vh]">
+    <section ref={ref} id="top" className="relative h-[280vh]">
       {/* Anchor for the nav link: the scroll position where About is fully shown */}
-      <div id="about" aria-hidden className="absolute top-[140vh] h-px w-px" />
+      <div id="about" aria-hidden className="absolute top-[64vh] h-px w-px" />
       <div className="sticky top-0 h-[100svh] overflow-hidden bg-midnight">
         {/* Zooming background */}
         <motion.div
@@ -59,7 +66,7 @@ export function ScrollHero() {
 
         {/* Intro */}
         <motion.div
-          style={{ opacity: introOpacity, y: introY, filter: introBlur }}
+          style={{ opacity: introOpacity, y: introY, scale: introScale, filter: introBlur }}
           className="relative mx-auto flex h-full max-w-5xl flex-col justify-center px-6"
         >
           <p className="mb-4 font-mono text-sm text-lime">{profile.location}</p>
@@ -103,7 +110,7 @@ export function ScrollHero() {
 
         {/* About, revealed over the darkened background */}
         <motion.div
-          style={{ opacity: aboutOpacity, y: aboutY }}
+          style={{ opacity: aboutOpacity, y: aboutY, scale: aboutScale }}
           className="pointer-events-none absolute inset-0 mx-auto flex max-w-3xl flex-col justify-center px-6"
         >
           <h2 className="mb-8 text-sm font-semibold tracking-widest text-lime uppercase">About</h2>

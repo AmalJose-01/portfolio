@@ -4,6 +4,7 @@ import {
   motion,
   useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
   type MotionValue,
 } from "motion/react";
@@ -23,6 +24,8 @@ export function SkillsStack() {
     target: ref,
     offset: ["start start", "end end"],
   });
+  // Smooth out the scroll so the cards glide instead of jumping with each wheel tick.
+  const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 26, mass: 0.6 });
 
   if (reduce) return <SkillsGrid />;
 
@@ -43,7 +46,7 @@ export function SkillsStack() {
             key={s.label}
             skill={s}
             index={i}
-            progress={scrollYProgress}
+            progress={progress}
           />
         ))}
       </div>
@@ -61,41 +64,33 @@ function SkillCard({
   progress: MotionValue<number>;
 }) {
   const n = skills.length;
-  // The first card is already in place when the scene pins (no empty screen);
-  // each later card flies in as the one before it flies away.
+  // The first card is already in place when the scene pins (no empty screen).
+  // Each next card slides up over the current one like a deck; the covered card
+  // shrinks back and fades a little, then slips away above, so the middle is never empty.
   const step = 1 / n;
   const mid = index * step;
   const start = mid - step;
-  const end = mid + step;
+  const covered = mid + step; // the next card is fully on top of this one
+  const gone = mid + step * 1.5;
   const first = index === 0;
   const last = index === n - 1;
   // Phones: less sideways travel so the wide card stays on screen.
   const mobile = useIsMobile();
   const side = (index % 2 === 0 ? 1 : -1) * (mobile ? 0.3 : 1);
 
-  const y = useTransform(
-    progress,
-    [start, mid, end],
-    [first ? "0vh" : "110vh", "0vh", last ? "0vh" : "-115vh"],
-  );
-  const rotate = useTransform(
-    progress,
-    [start, mid, end],
-    [first ? side * -2 : side * 16, side * -2, last ? side * -2 : side * -14],
-  );
-  const x = useTransform(
-    progress,
-    [start, mid, end],
-    [
-      first ? `${side * 4}vw` : `${side * 18}vw`,
-      `${side * 4}vw`,
-      last ? `${side * 4}vw` : `${side * -10}vw`,
-    ],
-  );
+  const times = last ? [start, mid] : [start, mid, covered, gone];
+  const pick = <T,>(enter: T, centre: T, under: T, exit: T) =>
+    last ? [first ? centre : enter, centre] : [first ? centre : enter, centre, under, exit];
+
+  const y = useTransform(progress, times, pick("100vh", "0vh", "-6vh", "-110vh"));
+  const rotate = useTransform(progress, times, pick(side * 12, side * -2, side * -4, side * -10));
+  const x = useTransform(progress, times, pick(`${side * 14}vw`, `${side * 4}vw`, `${side * 2}vw`, `${side * -6}vw`));
+  const scale = useTransform(progress, times, pick(1, 1, 0.9, 0.85));
+  const opacity = useTransform(progress, times, pick(1, 1, 0.55, 0));
 
   return (
     <motion.article
-      style={{ y, rotate, x, zIndex: index + 1 }}
+      style={{ y, rotate, x, scale, opacity, zIndex: index + 1 }}
       className="absolute w-[min(88vw,460px)]"
     >
       <Tilt3D
