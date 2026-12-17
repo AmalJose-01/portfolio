@@ -11,10 +11,21 @@ export const profile = {
   github: "https://github.com/AmalJose-01",
   tagline:
     "I build features end to end, from data model and API to user interface and tests, and I run two production platforms of my own.",
+  // About reads as a short story, not a résumé: a hook, then three beats.
+  aboutHeadline: "I turn real-world problems into software people rely on every day.",
   about: [
-    "I'm a full stack developer with more than ten years of software experience. At FACTS Management (Nelnet International) I build React + TypeScript front ends on C# ASP.NET Core Web APIs and SQL Server for a K-12 school management platform used by schools.",
-    "Before that I spent nine years building enterprise iOS healthcare apps for NDIS and EVV platforms, and I designed, built and still run two production SaaS platforms with payments, authentication, automated tests and CI/CD.",
-    "I use Claude Code every day in a spec-first way: I write the brief, review every change and push back when the output is wrong. I care about clear written communication, finding the root cause and taking ownership through to completion.",
+    {
+      label: "Where I come from",
+      text: "Nine years building iOS healthcare apps for NDIS and EVV platforms taught me that every screen has a real person on the other end, and that it has to just work.",
+    },
+    {
+      label: "What I build now",
+      text: "Today I build React + TypeScript front ends on C# ASP.NET Core APIs for a K-12 school management platform. On my own, I designed, shipped and still run two live SaaS products, HealthVis and Rallix, from the database to payments to the deploy.",
+    },
+    {
+      label: "How I work",
+      text: "I write the spec, Claude Code drafts, and I review every change and push back when it's wrong. Then I chase the root cause and own it until it's done.",
+    },
   ],
 };
 

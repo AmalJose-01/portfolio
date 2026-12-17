@@ -13,8 +13,9 @@ import {
 } from "motion/react";
 import { CodeBackdrop } from "./CodeBackdrop";
 import { useEffect, useRef } from "react";
-import { profile } from "@/data/profile";
+import { profile, stats } from "@/data/profile";
 import { Tag } from "./Section";
+import { Tilt3D } from "./Tilt3D";
 
 // A pinned hero: as you scroll, the background zooms in and darkens,
 // the intro fades away and the About text rises in over it.
@@ -110,9 +111,15 @@ export function ScrollHero() {
         {/* About, revealed over the darkened background */}
         <motion.div
           style={{ opacity: aboutOpacity, y: aboutY }}
-          className="pointer-events-none absolute inset-0 mx-auto flex max-w-5xl flex-col justify-center px-6"
+          className="pointer-events-none absolute inset-0 mx-auto flex max-w-5xl flex-col justify-start px-6 pt-[78px] sm:justify-center sm:pt-0"
         >
-          <h2 className="mb-8 text-sm font-semibold tracking-widest text-lime uppercase">About</h2>
+          <h2 className="mb-5 text-sm font-semibold tracking-widest text-lime uppercase sm:mb-6">About</h2>
+          {/* Key numbers up front, so the proof comes before the story */}
+          <dl className="mb-6 grid max-w-3xl grid-cols-4 gap-2 [perspective:800px] sm:mb-8 sm:gap-3">
+            {stats.map((st, i) => (
+              <StatTile key={st.label} stat={st} index={i} progress={p} />
+            ))}
+          </dl>
           <AboutText fill={aboutFill} />
         </motion.div>
 
@@ -174,17 +181,78 @@ function AboutText({ fill }: { fill: MotionValue<number> }) {
         style={{ scaleY: fill }}
         className="absolute top-0 bottom-0 left-0 w-px origin-top bg-lime shadow-[0_0_12px_rgb(205_242_86/0.7)]"
       />
-      <div className="space-y-4 text-base leading-7 sm:space-y-5 sm:text-xl sm:leading-9" style={{ color: "rgb(150 150 150)" }}>
-        {profile.about.map((p) => (
-          <p key={p.slice(0, 20)}>
-            {p.split(/(?<=[.,;:])\s+/).map((part, i) => (
-              <span key={i} data-line className="transition-colors">
-                {part}{" "}
-              </span>
-            ))}
-          </p>
+      <p className="text-[1.4rem] leading-tight font-bold tracking-tight text-ink sm:text-[2rem]">
+        {profile.aboutHeadline}
+      </p>
+      <div
+        className="mt-5 space-y-4 text-[15px] leading-6 sm:mt-6 sm:space-y-4 sm:text-lg sm:leading-7"
+        style={{ color: "rgb(150 150 150)" }}
+      >
+        {profile.about.map((beat, n) => (
+          <div key={beat.label}>
+            <p className="mb-1 font-mono text-xs tracking-widest text-lime uppercase">
+              {String(n + 1).padStart(2, "0")} · {beat.label}
+            </p>
+            <p>
+              {beat.text.split(/(?<=[.,;:])\s+/).map((part, i) => (
+                <span key={i} data-line className="transition-colors">
+                  {part}{" "}
+                </span>
+              ))}
+            </p>
+          </div>
         ))}
       </div>
     </div>
+  );
+}
+
+// One stat in the row above About. As About arrives, the tiles flip up one after
+// another, the number counts up from zero and a lime line sweeps under it.
+function StatTile({
+  stat,
+  index,
+  progress,
+}: {
+  stat: { value: string; label: string };
+  index: number;
+  progress: MotionValue<number>;
+}) {
+  const start = 0.16 + index * 0.025;
+  const end = start + 0.07;
+  const opacity = useTransform(progress, [start, end], [0, 1]);
+  const y = useTransform(progress, [start, end], [36, 0], { ease: easeOut });
+  const rotateX = useTransform(progress, [start, end], [65, 0], { ease: easeOut });
+  const line = useTransform(progress, [end, end + 0.05], [0, 1], { ease: easeOut });
+
+  // Count the number up: "10+" counts 0 → 10 and keeps the "+".
+  const target = parseInt(stat.value, 10) || 0;
+  const suffix = stat.value.replace(/^\d+/, "");
+  const count = useTransform(progress, [start, end + 0.04], [0, target]);
+  const num = useRef<HTMLSpanElement>(null);
+  useMotionValueEvent(count, "change", (v) => {
+    if (num.current) num.current.textContent = `${Math.round(v)}${suffix}`;
+  });
+
+  // Only catch the mouse once the tile is showing, so it never blocks the intro buttons.
+  const pointerEvents = useTransform(opacity, (o) => (o > 0.6 ? "auto" : "none"));
+
+  return (
+    <motion.div style={{ opacity, y, rotateX, transformOrigin: "50% 100%", pointerEvents }}>
+      {/* Same mouse-over as the Skills cards: tilts toward the cursor with a lime glare */}
+      <Tilt3D max={18} className="rounded-xl p-2.5 backdrop-blur sm:px-4 sm:py-3">
+        <dt className="sr-only">{stat.label}</dt>
+        <dd className="text-xl leading-none font-black tracking-tight text-lime tabular-nums [transform:translateZ(40px)] sm:text-3xl">
+          <span ref={num}>{stat.value}</span>
+        </dd>
+        <dd className="mt-1.5 text-[10px] leading-tight text-body [transform:translateZ(22px)] sm:mt-2 sm:text-sm">
+          {stat.label}
+        </dd>
+        <motion.span
+          style={{ scaleX: line }}
+          className="absolute inset-x-0 -bottom-2.5 h-0.5 origin-left bg-lime shadow-[0_0_10px_rgb(205_242_86/0.7)] sm:-bottom-3"
+        />
+      </Tilt3D>
+    </motion.div>
   );
 }

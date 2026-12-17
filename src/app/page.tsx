@@ -4,7 +4,6 @@ import { ScrollHero } from "@/components/ScrollHero";
 import { Section } from "@/components/Section";
 import { SkillsStack } from "@/components/SkillsStack";
 import { Timeline } from "@/components/Timeline";
-import { StatsArchive } from "@/components/StatsArchive";
 import { EducationSlide } from "@/components/EducationSlide";
 import { ContactSlide } from "@/components/ContactSlide";
 import { BackToTop, ScrollProgressBar } from "@/components/ScrollProgress";
@@ -48,7 +47,6 @@ export default function Home() {
       <ScrollHero />
 
       <main className="mx-auto max-w-5xl px-6">
-        <StatsArchive />
 
         <SkillsStack />
 

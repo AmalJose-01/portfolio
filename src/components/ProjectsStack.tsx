@@ -33,7 +33,7 @@ export function ProjectsStack() {
     <section
       ref={ref}
       id="projects"
-      className="relative left-1/2 -ml-[50vw] w-screen"
+      className="relative left-1/2 -mt-[12svh] -ml-[50vw] w-screen sm:-mt-[9svh] sm:-mb-[50px]"
       style={{ height: `${(n - 1 + 0.5) * 100 + 100}vh` }}
     >
       <div className="sticky top-0 flex h-[100svh] items-center justify-center overflow-hidden pt-14">

@@ -34,7 +34,7 @@ export function SkillsStack() {
       ref={ref}
       id="skills"
       // Pull Experience up into the empty space under the last card.
-      className="relative left-1/2 -mt-[22svh] -ml-[50vw] -mb-[42svh] w-screen sm:mt-0 sm:-mb-[36svh]"
+      className="relative left-1/2 -mt-[8svh] -ml-[50vw] -mb-[42svh] w-screen sm:-mt-[20svh] sm:-mb-[40svh]"
       style={{ height: `${(skills.length + 1) * 75}vh` }}
     >
       <div className="sticky top-0 flex h-[100svh] items-center justify-center overflow-hidden">
