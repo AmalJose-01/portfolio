@@ -11,6 +11,7 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react";
+import { CodeBackdrop } from "./CodeBackdrop";
 import { useEffect, useRef } from "react";
 import { profile } from "@/data/profile";
 import { Tag } from "./Section";
@@ -52,11 +53,13 @@ export function ScrollHero() {
           className="absolute inset-0 flex items-center justify-center"
         >
           <div className="absolute h-[70vmin] w-[70vmin] rounded-full bg-gradient-to-br from-brand via-brand/70 to-lime/40 opacity-80 blur-3xl" />
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.07)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(circle,black_30%,transparent_70%)]" />
           <span className="relative font-mono text-[38vmin] leading-none font-bold tracking-tighter text-lime/25 select-none">
             {"</>"}
           </span>
         </motion.div>
+
+        {/* Faint code windows drifting behind the text */}
+        <CodeBackdrop />
 
         <motion.div style={{ opacity: overlay }} className="pointer-events-none absolute inset-0 bg-midnight" />
 

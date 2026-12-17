@@ -59,3 +59,16 @@ html {
   background: rgb(205 242 86 / 0.85);
   color: var(--color-midnight);
 }
+
+/* Hero code windows: a slow, gentle drift. */
+@keyframes code-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-1deg); }
+  50% { transform: translate3d(0, -14px, 0) rotate(1deg); }
+}
+.code-float {
+  animation: code-float 12s ease-in-out infinite;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .code-float { animation: none; }
+}
