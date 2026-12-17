@@ -34,7 +34,7 @@ export function SkillsStack() {
       ref={ref}
       id="skills"
       // Phones: pull Experience up into the empty space under the last card.
-      className="relative left-1/2 -ml-[50vw] -mb-[48svh] w-screen sm:mb-0"
+      className="relative left-1/2 -ml-[50vw] -mb-[42svh] w-screen sm:mb-0"
       style={{ height: `${(skills.length + 1) * 75}vh` }}
     >
       <div className="sticky top-0 flex h-[100svh] items-center justify-center overflow-hidden">
@@ -86,7 +86,7 @@ function SkillCard({
   const y = useTransform(progress, times, pick("100vh", "0vh", "-6vh", "-110vh"));
   // Phones: the last card rises towards the top as the scene ends,
   // so Experience follows right after it instead of an empty screen.
-  const lastY = useTransform(progress, times, ["100vh", "0vh", mobile ? "-24vh" : "0vh"]);
+  const lastY = useTransform(progress, times, ["100vh", "0vh", mobile ? "-14vh" : "0vh"]);
   const rotate = useTransform(progress, times, pick(side * 12, side * -2, side * -4, side * -10));
   const x = useTransform(progress, times, pick(`${side * 14}vw`, `${side * 4}vw`, `${side * 2}vw`, `${side * -6}vw`));
   const scale = useTransform(progress, times, pick(1, 1, 0.9, 0.85));
