@@ -78,11 +78,14 @@ function SkillCard({
   const mobile = useIsMobile();
   const side = (index % 2 === 0 ? 1 : -1) * (mobile ? 0.3 : 1);
 
-  const times = last ? [start, mid] : [start, mid, covered, gone];
+  const times = last ? [start, mid, 1] : [start, mid, covered, gone];
   const pick = <T,>(enter: T, centre: T, under: T, exit: T) =>
-    last ? [first ? centre : enter, centre] : [first ? centre : enter, centre, under, exit];
+    last ? [first ? centre : enter, centre, centre] : [first ? centre : enter, centre, under, exit];
 
   const y = useTransform(progress, times, pick("100vh", "0vh", "-6vh", "-110vh"));
+  // Phones: the last card rises towards the top as the scene ends,
+  // so Experience follows right after it instead of an empty screen.
+  const lastY = useTransform(progress, times, ["100vh", "0vh", mobile ? "-24vh" : "0vh"]);
   const rotate = useTransform(progress, times, pick(side * 12, side * -2, side * -4, side * -10));
   const x = useTransform(progress, times, pick(`${side * 14}vw`, `${side * 4}vw`, `${side * 2}vw`, `${side * -6}vw`));
   const scale = useTransform(progress, times, pick(1, 1, 0.9, 0.85));
@@ -90,7 +93,7 @@ function SkillCard({
 
   return (
     <motion.article
-      style={{ y, rotate, x, scale, opacity, zIndex: index + 1 }}
+      style={{ y: last ? lastY : y, rotate, x, scale, opacity, zIndex: index + 1 }}
       className="absolute w-[min(88vw,460px)]"
     >
       <Tilt3D
