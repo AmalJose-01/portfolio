@@ -3,9 +3,7 @@
 import Image from "next/image";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useRef } from "react";
-import { projects } from "@/data/profile";
-
-type Project = (typeof projects)[number];
+import { projects, type Project } from "@/data/profile";
 
 const n = projects.length;
 // Scroll share for each card change; the extra half step holds the last card on screen.
@@ -134,14 +132,16 @@ function ProjectCard({ project: p, index }: { project: Project; index: number })
             </span>
           ))}
         </div>
-        <a
-          href={p.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-4 inline-flex w-fit items-center gap-1 border-b border-lime/60 pb-0.5 text-sm font-semibold text-lime hover:border-lime sm:mt-auto"
-        >
-          Visit {p.url.replace(/^https:\/\//, "")} ↗
-        </a>
+        {p.url && (
+          <a
+            href={p.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-flex w-fit items-center gap-1 border-b border-lime/60 pb-0.5 text-sm font-semibold text-lime hover:border-lime sm:mt-auto"
+          >
+            Visit {p.url.replace(/^https:\/\//, "")} ↗
+          </a>
+        )}
       </div>
       <div className="relative order-1 aspect-[16/10] bg-midnight sm:order-2 sm:aspect-auto sm:m-3 sm:ml-0 sm:overflow-hidden sm:rounded-2xl">
         <Image

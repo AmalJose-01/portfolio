@@ -114,7 +114,18 @@ export const experience = [
   },
 ];
 
-export const projects = [
+export type Project = {
+  name: string;
+  image: string;
+  /** Leave out when there is nothing public to visit; the card then shows no link. */
+  url?: string;
+  tagline: string;
+  description: string;
+  points: string[];
+  tech: string[];
+};
+
+export const projects: Project[] = [
   {
     name: "HealthVis",
     image: "/projects/healthvis.png",
@@ -145,6 +156,20 @@ export const projects = [
       "Stripe payments with webhooks, PDF receipts and Google sign-in",
     ],
     tech: ["React 19", "Redux Toolkit", "Node.js", "Express 5", "MongoDB", "Socket.IO", "Stripe"],
+  },
+  {
+    name: "Cerberus",
+    image: "/projects/cerberus.png",
+    url: "https://github.com/AmalJose-01/Cerberus",
+    tagline: "Security scanner for code and websites",
+    description:
+      "A command-line tool that finds security problems in your own code and sites, ranks them by urgency and explains how to fix each one in plain steps.",
+    points: [
+      "Checks code, packages, GitHub settings and running sites, then saves a PDF report",
+      "Safety limits live in code: exact scope, proof of site ownership and no writes",
+      "Optional Claude review has read-only tools, and its quotes are checked against the file",
+    ],
+    tech: ["Command line", "Static analysis", "Claude API", "GitHub Actions", "SARIF"],
   },
   {
     name: "Aussie Job Hunt",
